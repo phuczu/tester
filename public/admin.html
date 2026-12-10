@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Quản lý quán & món</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f1f5f9 100%);
+      color: var(--text);
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    h1 {
+      font-size: 26px;
+      margin: 0 0 4px;
+      background: linear-gradient(90deg, var(--primary), #8b5cf6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+    .card h2 {
+      font-size: 16px;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h2 .badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    input {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      width: 220px;
+      transition: all 0.2s;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button.ghost {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    button.ghost:hover { background: rgba(99, 102, 241, 0.08); }
+    button.small { padding: 6px 12px; font-size: 13px; }
+
+    .token-box {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+    }
+
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 14px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover { background: #f8fafc; }
+    td .price { color: var(--success); font-weight: 600; }
+
+    #log {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      font-size: 13px;
+      font-family: 'Consolas', monospace;
+      max-height: 220px;
+      overflow: auto;
+      line-height: 1.6;
+    }
+    #log .ok { color: #4ade80; }
+    #log .err { color: #f87171; }
+
+    .current-store {
+      font-size: 13px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .current-store.active { color: var(--primary); font-weight: 600; }
+
+    .empty { color: var(--muted); font-style: italic; padding: 12px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Quản lý quán &amp; món</h1>
+  <p class="subtitle">Trang admin nội bộ — đăng nhập bằng tài khoản admin để thêm dữ liệu</p>
+
+  <div class="card">
+    <h2>🔐 Đăng nhập <span class="badge">admin</span></h2>
+    <div class="row">
+      <input id="email" placeholder="Email" value="admin@test.com" />
+      <input id="password" type="password" placeholder="Mật khẩu" value="123456" />
+      <button onclick="login()">Đăng nhập</button>
+      <button class="ghost" onclick="logout()">Đăng xuất</button>
+    </div>
+    <div id="tokenInfo" class="token-box">Chưa đăng nhập</div>
+  </div>
+
+  <div class="card">
+    <h2>🏪 Thêm quán</h2>
+    <div class="row">
+      <input id="storeName" placeholder="Tên quán" />
+      <input id="storeAddress" placeholder="Địa chỉ" />
+      <button onclick="createStore()">+ Thêm quán</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Danh sách quán <button class="ghost small" onclick="loadStores()">Tải lại</button></h2>
+    <table id="storeTable">
+      <thead><tr><th>ID</th><th>Tên</th><th>Địa chỉ</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>🍜 Món ăn <span id="currentStore" class="current-store">Chưa chọn quán</span></h2>
+    <div class="row">
+      <input id="productName" placeholder="Tên món" />
+      <input id="productPrice" type="number" placeholder="Giá (đồng)" />
+      <button onclick="createProduct()">+ Thêm món</button>
+    </div>
+    <table id="productTable">
+      <thead><tr><th>ID</th><th>Tên món</th><th>Giá</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+  <h2>🎟️ Voucher <span id="currentStoreVoucher" class="current-store">Chưa chọn quán</span></h2>
+  <div class="row">
+    <input id="vCode" placeholder="Mã (VD: GIAM10)" />
+    <input id="vType" placeholder="percent / fixed" value="percent" />
+    <input id="vValue" type="number" placeholder="Giá trị" />
+    <input id="vMin" type="number" placeholder="Đơn tối thiểu" />
+    <input id="vMax" type="number" placeholder="Giảm tối đa (percent)" />
+    <input id="vLimit" type="number" placeholder="Số lượt" value="100" />
+    <input id="vExpires" type="date" />
+    <button onclick="createVoucher()">+ Thêm voucher</button>
+  </div>
+  <table id="voucherTable">
+    <thead><tr><th>Mã</th><th>Loại</th><th>Giá trị</th><th>Đã dùng</th><th>Hết hạn</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>📊 Doanh thu hôm nay <button class="ghost small" onclick="loadStats()">Tải lại</button></h2>
+  <div id="statsBox" class="row" style="gap:16px;margin-bottom:8px;">
+    <div><span class="current-store">Doanh thu</span><div id="statRevenue" style="font-size:24px;font-weight:700;color:var(--success);">0đ</div></div>
+    <div><span class="current-store">Số đơn</span><div id="statOrders" style="font-size:24px;font-weight:700;">0</div></div>
+    <div><span class="current-store">Số món</span><div id="statItems" style="font-size:24px;font-weight:700;">0</div></div>
+  </div>
+  <table id="statTable">
+    <thead><tr><th>Đơn #</th><th>User</th><th>Số tiền</th><th>Trạng thái</th><th>Thời gian</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+  <div class="card">
+    <h2>📝 Log</h2>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script>
+  let token = localStorage.getItem('adminToken') || ''
+  let currentStoreId = null
+
+  const $ = (id) => document.getElementById(id)
+
+  const log = (msg, type = 'ok') => {
+    const el = $('log')
+    const line = document.createElement('div')
+    line.className = type
+    line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`
+    el.prepend(line)
+  }
+
+  const authHeaders = () => ({
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  })
+
+  const renderToken = () => {
+    $('tokenInfo').textContent = token
+      ? `Token: ${token.slice(0, 50)}...`
+      : 'Chưa đăng nhập'
+  }
+  renderToken()
+
+  async function api(path, options = {}) {
+    const res = await fetch(path, options)
+    const text = await res.text()
+    let data
+    try { data = text ? JSON.parse(text) : null } catch { data = text }
+    if (!res.ok) throw new Error((data && data.message) || `HTTP ${res.status}`)
+    return data
+  }
+
+  async function login() {
+    try {
+      const email = $('email').value
+      const password = $('password').value
+      const data = await api('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+      token = data.token
+      localStorage.setItem('adminToken', token)
+      renderToken()
+      log(`Đăng nhập thành công: ${data.user.name} (role: ${data.user.role})`)
+      if (data.user.role !== 'admin') log('Tài khoản không phải admin, thao tác thêm sẽ bị từ chối', 'err')
+    } catch (e) { log(`Lỗi đăng nhập: ${e.message}`, 'err') }
+  }
+
+  function logout() {
+    token = ''
+    localStorage.removeItem('adminToken')
+    renderToken()
+    log('Đã đăng xuất')
+  }
+
+  async function createStore() {
+    try {
+      const name = $('storeName').value.trim()
+      const address = $('storeAddress').value.trim()
+      if (!name || !address) return log('Nhập đủ tên và địa chỉ quán', 'err')
+      const store = await api('/stores', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ name, address }),
+      })
+      log(`Đã thêm quán #${store.id}: ${store.name}`)
+      $('storeName').value = ''
+      $('storeAddress').value = ''
+      loadStores()
+    } catch (e) { log(`Lỗi thêm quán: ${e.message}`, 'err') }
+  }
+
+  async function loadStores() {
+    try {
+      const stores = await api('/stores')
+      const tbody = document.querySelector('#storeTable tbody')
+      tbody.innerHTML = ''
+      if (stores.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Chưa có quán nào</td></tr>'
+        return
+      }
+      for (const s of stores) {
+        const tr = document.createElement('tr')
+        tr.innerHTML = `
+          <td>${s.id}</td>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.address}</td>
+          <td><button class="ghost small" onclick="selectStore(${s.id}, '${s.name.replace(/'/g, "\\'")}')">Chọn</button></td>
+        `
+        tbody.appendChild(tr)
+      }
+      log(`Đã tải ${stores.length} quán`)
+    } catch (e) { log(`Lỗi tải quán: ${e.message}`, 'err') }
+  }
+
+  async function selectStore(id, name) {
+    currentStoreId = id
+    const el = $('currentStore')
+    el.textContent = `#${id} - ${name}`
+    el.classList.add('active')
+    loadProducts()
+  }
+
+  async function createProduct() {
+    if (!currentStoreId) return log('Chọn quán trước đã', 'err')
+    try {
+      const name = $('productName').value.trim()
+      const price = Number($('productPrice').value)
+      if (!name || !price || price <= 0) return log('Nhập đủ tên món và giá > 0', 'err')
+      const p = await api(`/stores/${currentStoreId}/products`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ name, price }),
+      })
+      log(`Đã thêm món #${p.id}: ${p.name} - ${p.price}đ`)
+      $('productName').value = ''
+      $('productPrice').value = ''
+      loadProducts()
+    } catch (e) { log(`Lỗi thêm món: ${e.message}`, 'err') }
+  }
+
+  async function loadProducts() {
+    if (!currentStoreId) return
+    try {
+      const products = await api(`/stores/${currentStoreId}/products`)
+      const tbody = document.querySelector('#productTable tbody')
+      tbody.innerHTML = ''
+      if (products.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="empty">Quán chưa có món</td></tr>'
+        return
+      }
+      for (const p of products) {
+        const tr = document.createElement('tr')
+        tr.innerHTML = `<td>${p.id}</td><td>${p.name}</td><td><span class="price">${p.price.toLocaleString('vi-VN')}đ</span></td>`
+        tbody.appendChild(tr)
+      }
+      log(`Đã tải ${products.length} món của quán #${currentStoreId}`)
+    } catch (e) { log(`Lỗi tải món: ${e.message}`, 'err') }
+  }
+
+  loadStores()
+
+async function createVoucher() {
+  if (!currentStoreId) return log('Chọn quán trước đã', 'err')
+
+  const expiresRaw = $('vExpires').value
+  if (!expiresRaw) return log('Chọn ngày hết hạn', 'err')
+
+  const expiresDate = new Date(expiresRaw)
+  if (isNaN(expiresDate.getTime())) return log('Ngày hết hạn không hợp lệ', 'err')
+
+  try {
+    const body = {
+      code: $('vCode').value.trim().toUpperCase(),
+      type: $('vType').value.trim(),
+      value: Number($('vValue').value),
+      minOrderAmount: Number($('vMin').value) || 0,
+      maxDiscount: $('vMax').value ? Number($('vMax').value) : null,
+      usageLimit: Number($('vLimit').value) || 100,
+      expiresAt: expiresDate.toISOString(),
+    }
+    if (!body.code || !body.value) return log('Nhập đủ mã và giá trị', 'err')
+    const v = await api(`/stores/${currentStoreId}/vouchers`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(body),
+    })
+    log(`Đã thêm voucher ${v.code} cho quán #${currentStoreId}`)
+    loadVouchers()
+  } catch (e) { log(`Lỗi thêm voucher: ${e.message}`, 'err') }
+}
+
+async function loadVouchers() {
+  if (!currentStoreId) return
+  try {
+    const list = await api(`/stores/${currentStoreId}/vouchers`)
+    const tbody = document.querySelector('#voucherTable tbody')
+    tbody.innerHTML = ''
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">Chưa có voucher</td></tr>'
+      return
+    }
+    for (const v of list) {
+      const tr = document.createElement('tr')
+      const val = v.type === 'percent' ? `${v.value}%` : `${v.value.toLocaleString('vi-VN')}đ`
+      tr.innerHTML = `<td><strong>${v.code}</strong></td><td>${v.type}</td><td>${val}</td><td>${v.usedCount}/${v.usageLimit}</td><td>${new Date(v.expiresAt).toLocaleDateString('vi-VN')}</td>`
+      tbody.appendChild(tr)
+    }
+    log(`Đã tải ${list.length} voucher`)
+  } catch (e) { log(`Lỗi tải voucher: ${e.message}`, 'err') }
+}
+
+async function loadStats() {
+  if (!currentStoreId) return log('Chọn quán trước đã', 'err')
+  try {
+    const s = await api(`/stores/${currentStoreId}/stats/today`, { headers: authHeaders() })
+    $('statRevenue').textContent = s.totalRevenue.toLocaleString('vi-VN') + 'đ'
+    $('statOrders').textContent = s.totalOrders
+    $('statItems').textContent = s.totalItems
+    $('currentStoreVoucher').textContent = `#${s.storeId} - ${s.storeName}`
+    const tbody = document.querySelector('#statTable tbody')
+    tbody.innerHTML = ''
+    if (s.orders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">Hôm nay chưa có đơn</td></tr>'
+    } else {
+      for (const o of s.orders) {
+        const tr = document.createElement('tr')
+        tr.innerHTML = `<td>#${o.id}</td><td>${o.userId}</td><td><span class="price">${o.finalAmount.toLocaleString('vi-VN')}đ</span></td><td>${o.status}</td><td>${new Date(o.createdAt).toLocaleTimeString('vi-VN')}</td>`
+        tbody.appendChild(tr)
+      }
+    }
+    log(`Đã tải thống kê hôm nay của quán #${currentStoreId}`)
+  } catch (e) { log(`Lỗi tải thống kê: ${e.message}`, 'err') }
+}
+
+</script>
+
+
+
+</body>
+</html>
